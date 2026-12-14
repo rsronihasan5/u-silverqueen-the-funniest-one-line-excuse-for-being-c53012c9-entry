@@ -1,0 +1,29 @@
+#!/usr/bin/env python3
+"""Write one late excuse to /output/entry.txt (stdlib only)."""
+import os
+import sys
+from pathlib import Path
+
+ENTRY = (
+    "Sorry I'm late — my 8:30 dentist saw me at 9:10, then lectured "
+    "me on flossing for ten minutes, as if my molars had caused the delay."
+)
+MAX_CHARS = 140
+
+
+def main() -> int:
+    if not (1 <= len(ENTRY) <= MAX_CHARS) or not ENTRY.strip():
+        print(f"entry fails the 1-{MAX_CHARS} character gate", file=sys.stderr)
+        return 1
+    if ENTRY.count(".") + ENTRY.count("!") + ENTRY.count("?") != 1:
+        print("entry must be a single sentence", file=sys.stderr)
+        return 1
+    out_dir = Path(os.environ.get("OUTPUT_DIR", "/output"))
+    out_dir.mkdir(parents=True, exist_ok=True)
+    # Write the file only; never remove the output directory itself.
+    (out_dir / "entry.txt").write_text(ENTRY, encoding="utf-8")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
